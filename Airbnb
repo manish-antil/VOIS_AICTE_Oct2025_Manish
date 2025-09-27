@@ -1,0 +1,69 @@
+# --- Airbnb Data Visualization Notebook ---
+
+# Install required libraries (uncomment if running in fresh Colab)
+# !pip install plotly openpyxl seaborn
+
+# Importing libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px
+
+# --- Load Dataset ---
+# Upload the file "Airbnb_Open_Data.xlsx" to your Colab environment first.
+file_path = "/content/Airbnb_Open_Data.xlsx"
+df = pd.read_excel(file_path)
+
+# Preview data
+print("Shape:", df.shape)
+df.head()
+
+# --- Basic Info ---
+print("\nData Types:")
+print(df.dtypes)
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# --- Visualization Section ---
+
+# 1. Distribution of Prices
+plt.figure(figsize=(10,6))
+sns.histplot(df['price'], bins=50, kde=True)
+plt.title("Price Distribution")
+plt.xlabel("Price")
+plt.ylabel("Count")
+plt.xlim(0, 500)   # limit extreme outliers for clarity
+plt.show()
+
+# 2. Listings by Room Type
+plt.figure(figsize=(6,4))
+sns.countplot(data=df, x="room type", palette="Set2")
+plt.title("Room Type Distribution")
+plt.xlabel("Room Type")
+plt.ylabel("Count")
+plt.show()
+
+# 3. Average Price by Room Type
+plt.figure(figsize=(6,4))
+sns.barplot(data=df, x="room type", y="price", estimator=lambda x: sum(x)/len(x), palette="muted")
+plt.title("Average Price by Room Type")
+plt.ylabel("Average Price")
+plt.ylim(0, 500)
+plt.show()
+
+# 4. Correlation Heatmap
+plt.figure(figsize=(8,6))
+sns.heatmap(df.corr(numeric_only=True), annot=True, cmap="coolwarm")
+plt.title("Correlation Heatmap")
+plt.show()
+
+# 5. Interactive Price vs Location Map (using latitude & longitude if available)
+if "latitude" in df.columns and "longitude" in df.columns:
+    fig = px.scatter_mapbox(
+        df, lat="latitude", lon="longitude", hover_name="name",
+        hover_data=["price", "room type"], color="price", size="price",
+        color_continuous_scale=px.colors.cyclical.IceFire, zoom=10, height=500
+    )
+    fig.update_layout(mapbox_style="open-street-map")
+    fig.update_layout(title="Listings by Location & Price")
+    fig.show()
